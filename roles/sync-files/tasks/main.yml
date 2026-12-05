@@ -64,14 +64,35 @@
         group: root
         mode: "0644"
 
-    - name: Ugreen LEDs files
+    - name: Ugreen LEDs script
       ansible.builtin.copy:
-        src: nas/ugreen-leds/
-        dest: /etc/init.d/
+        src: nas/ugreen-leds/ugreen-leds
+        dest: /usr/local/bin/ugreen-leds
         owner: root
         group: root
         mode: "0755"
+      register: ugreen_leds_script
+
+    - name: Ugreen LEDs unit
+      ansible.builtin.copy:
+        src: nas/ugreen-leds/ugreen-leds.service
+        dest: /etc/systemd/system/ugreen-leds.service
+        owner: root
+        group: root
         mode: "0644"
+      register: ugreen_leds_unit
+
+    - name: Remove old init.d script
+      ansible.builtin.file:
+        path: /etc/init.d/ugreen-leds
+        state: absent
+
+    - name: Enable Ugreen LEDs service
+      ansible.builtin.systemd:
+        name: ugreen-leds.service
+        enabled: true
+        daemon_reload: true
+        state: "{{ 'restarted' if ugreen_leds_script.changed or ugreen_leds_unit.changed else 'started' }}"
 
 - name: Synchronize qBittorrent files
   when: inventory_hostname == 'qbittorrent'

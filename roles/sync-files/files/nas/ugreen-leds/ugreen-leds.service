@@ -1,0 +1,11 @@
+[Unit]
+Description=Set UGREEN NAS LEDs
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/ugreen-leds
+
+[Install]
+WantedBy=multi-user.target
